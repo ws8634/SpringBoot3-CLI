@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会议室预约管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .nav {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            background-color: #333;
+            border-radius: 5px;
+            padding: 10px;
+        }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            margin: 0 10px;
+            border-radius: 3px;
+        }
+        .nav a:hover {
+            background-color: #555;
+        }
+        .content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+        .form-group button {
+            padding: 10px 20px;
+            background-color: #333;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .form-group button:hover {
+            background-color: #555;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .table th, .table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .table th {
+            background-color: #f2f2f2;
+        }
+        .btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .btn-primary {
+            background-color: #333;
+            color: white;
+        }
+        .btn-success {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 3px;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>会议室预约管理系统</h1>
+        
+        <div class="nav">
+            <a href="#room-management">会议室管理</a>
+            <a href="#reservation">预约管理</a>
+            <a href="#approval">审批管理</a>
+            <a href="#checkin">会议签到</a>
+            <a href="#statistics">数据统计</a>
+            <a href="#notification">消息通知</a>
+        </div>
+        
+        <div class="content">
+            <div id="room-management">
+                <h2>会议室管理</h2>
+                <div class="form-group">
+                    <button onclick="showAddRoomForm()">添加会议室</button>
+                </div>
+                <table class="table" id="roomTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>名称</th>
+                            <th>位置</th>
+                            <th>容量</th>
+                            <th>设备</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 会议室列表将通过 JavaScript 动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="reservation" style="display: none;">
+                <h2>预约管理</h2>
+                <div class="form-group">
+                    <button onclick="showAddReservationForm()">添加预约</button>
+                </div>
+                <table class="table" id="reservationTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>会议室</th>
+                            <th>开始时间</th>
+                            <th>结束时间</th>
+                            <th>事由</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 预约列表将通过 JavaScript 动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="approval" style="display: none;">
+                <h2>审批管理</h2>
+                <table class="table" id="approvalTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>会议室</th>
+                            <th>预约人</th>
+                            <th>开始时间</th>
+                            <th>结束时间</th>
+                            <th>事由</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 待审批列表将通过 JavaScript 动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="checkin" style="display: none;">
+                <h2>会议签到</h2>
+                <div class="form-group">
+                    <input type="text" id="reservationId" placeholder="输入预约ID">
+                    <button onclick="checkinMeeting()">签到</button>
+                </div>
+                <table class="table" id="checkinTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>预约ID</th>
+                            <th>签到人</th>
+                            <th>签到时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 签到列表将通过 JavaScript 动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="statistics" style="display: none;">
+                <h2>数据统计</h2>
+                <div id="statisticsResult">
+                    <!-- 统计结果将通过 JavaScript 动态生成 -->
+                </div>
+            </div>
+            
+            <div id="notification" style="display: none;">
+                <h2>消息通知</h2>
+                <table class="table" id="notificationTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>类型</th>
+                            <th>内容</th>
+                            <th>时间</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 通知列表将通过 JavaScript 动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 添加会议室表单 -->
+    <div id="addRoomForm" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.3); z-index: 1000;">
+        <h3>添加会议室</h3>
+        <div class="form-group">
+            <label>名称</label>
+            <input type="text" id="roomName">
+        </div>
+        <div class="form-group">
+            <label>位置</label>
+            <input type="text" id="roomLocation">
+        </div>
+        <div class="form-group">
+            <label>容量</label>
+            <input type="number" id="roomCapacity">
+        </div>
+        <div class="form-group">
+            <label>设备</label>
+            <input type="text" id="roomEquipment">
+        </div>
+        <div class="form-group">
+            <button onclick="addRoom()">保存</button>
+            <button onclick="hideAddRoomForm()">取消</button>
+        </div>
+    </div>
+    
+    <!-- 添加预约表单 -->
+    <div id="addReservationForm" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.3); z-index: 1000;">
+        <h3>添加预约</h3>
+        <div class="form-group">
+            <label>会议室</label>
+            <select id="reservationRoomId">
+                <!-- 会议室选项将通过 JavaScript 动态生成 -->
+            </select>
+        </div>
+        <div class="form-group">
+            <label>开始时间</label>
+            <input type="datetime-local" id="reservationStartTime">
+        </div>
+        <div class="form-group">
+            <label>结束时间</label>
+            <input type="datetime-local" id="reservationEndTime">
+        </div>
+        <div class="form-group">
+            <label>事由</label>
+            <textarea id="reservationPurpose" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+            <button onclick="addReservation()">保存</button>
+            <button onclick="hideAddReservationForm()">取消</button>
+        </div>
+    </div>
+    
+    <script>
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 显示默认页面
+            showSection('room-management');
+            // 加载会议室列表
+            loadRooms();
+            // 加载预约列表
+            loadReservations();
+            // 加载待审批列表
+            loadApprovals();
+            // 加载签到列表
+            loadCheckins();
+            // 加载通知列表
+            loadNotifications();
+            // 加载统计数据
+            loadStatistics();
+        });
+        
+        // 导航点击事件
+        document.querySelectorAll('.nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const sectionId = this.getAttribute('href').substring(1);
+                showSection(sectionId);
+                // 切换到对应页面时重新加载数据
+                if (sectionId === 'approval') {
+                    loadApprovals();
+                } else if (sectionId === 'statistics') {
+                    loadStatistics();
+                } else if (sectionId === 'notification') {
+                    loadNotifications();
+                }
+            });
+        });
+        
+        // 显示指定 section
+        function showSection(sectionId) {
+            // 隐藏所有 section
+            const sections = document.querySelectorAll('.content > div');
+            sections.forEach(section => {
+                section.style.display = 'none';
+            });
+            // 显示指定 section
+            document.getElementById(sectionId).style.display = 'block';
+        }
+        
+        // 导航点击事件
+        document.querySelectorAll('.nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const sectionId = this.getAttribute('href').substring(1);
+                showSection(sectionId);
+            });
+        });
+        
+        // 显示添加会议室表单
+        function showAddRoomForm() {
+            document.getElementById('addRoomForm').style.display = 'block';
+        }
+        
+        // 隐藏添加会议室表单
+        function hideAddRoomForm() {
+            document.getElementById('addRoomForm').style.display = 'none';
+            // 清空表单
+            document.getElementById('roomName').value = '';
+            document.getElementById('roomLocation').value = '';
+            document.getElementById('roomCapacity').value = '';
+            document.getElementById('roomEquipment').value = '';
+        }
+        
+        // 添加会议室
+        function addRoom() {
+            const room = {
+                name: document.getElementById('roomName').value,
+                location: document.getElementById('roomLocation').value,
+                capacity: parseInt(document.getElementById('roomCapacity').value),
+                equipment: document.getElementById('roomEquipment').value
+            };
+            
+            fetch('/api/meeting-room', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(room)
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('会议室添加成功');
+                hideAddRoomForm();
+                loadRooms();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('添加失败');
+            });
+        }
+        
+        // 加载会议室列表
+        function loadRooms() {
+            fetch('/api/meeting-room')
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.querySelector('#roomTable tbody');
+                tbody.innerHTML = '';
+                data.forEach(room => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${room.id}</td>
+                        <td>${room.name}</td>
+                        <td>${room.location}</td>
+                        <td>${room.capacity}</td>
+                        <td>${room.equipment}</td>
+                        <td>
+                            <button class="btn btn-primary" onclick="editRoom(${room.id})">编辑</button>
+                            <button class="btn btn-danger" onclick="deleteRoom(${room.id})">删除</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+        
+        // 删除会议室
+        function deleteRoom(id) {
+            if (confirm('确定要删除这个会议室吗？')) {
+                fetch(`/api/meeting-room/${id}`, {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        alert('删除成功');
+                        loadRooms();
+                    } else {
+                        alert('删除失败');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('删除失败');
+                });
+            }
+        }
+        
+        // 显示添加预约表单
+        function showAddReservationForm() {
+            // 加载会议室选项
+            fetch('/api/meeting-room')
+            .then(response => response.json())
+            .then(data => {
+                const select = document.getElementById('reservationRoomId');
+                select.innerHTML = '';
+                data.forEach(room => {
+                    const option = document.createElement('option');
+                    option.value = room.id;
+                    option.textContent = room.name;
+                    select.appendChild(option);
+                });
+                // 显示表单
+                document.getElementById('addReservationForm').style.display = 'block';
+            });
+        }
+        
+        // 隐藏添加预约表单
+        function hideAddReservationForm() {
+            document.getElementById('addReservationForm').style.display = 'none';
+            // 清空表单
+            document.getElementById('reservationRoomId').value = '';
+            document.getElementById('reservationStartTime').value = '';
+            document.getElementById('reservationEndTime').value = '';
+            document.getElementById('reservationPurpose').value = '';
+        }
+        
+        // 添加预约
+        function addReservation() {
+            const reservation = {
+                roomId: parseInt(document.getElementById('reservationRoomId').value),
+                userId: 1, // 假设当前用户ID为1
+                startTime: document.getElementById('reservationStartTime').value,
+                endTime: document.getElementById('reservationEndTime').value,
+                purpose: document.getElementById('reservationPurpose').value
+            };
+            
+            fetch('/api/reservation', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(reservation)
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('预约添加成功');
+                hideAddReservationForm();
+                loadReservations();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('添加失败，可能是时间冲突');
+            });
+        }
+        
+        // 加载预约列表
+        function loadReservations() {
+            fetch('/api/reservation')
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.querySelector('#reservationTable tbody');
+                tbody.innerHTML = '';
+                data.forEach(reservation => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${reservation.id}</td>
+                        <td>${reservation.roomId}</td>
+                        <td>${reservation.startTime}</td>
+                        <td>${reservation.endTime}</td>
+                        <td>${reservation.purpose}</td>
+                        <td>${reservation.status === 'PENDING' ? '待审批' : reservation.status === 'APPROVED' ? '已通过' : '已驳回'}</td>
+                        <td>
+                            <button class="btn btn-danger" onclick="deleteReservation(${reservation.id})">删除</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+        
+        // 删除预约
+        function deleteReservation(id) {
+            if (confirm('确定要删除这个预约吗？')) {
+                fetch(`/api/reservation/${id}`, {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        alert('删除成功');
+                        loadReservations();
+                    } else {
+                        alert('删除失败');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('删除失败');
+                });
+            }
+        }
+        
+        // 加载待审批列表
+        function loadApprovals() {
+            fetch('/api/reservation/status/PENDING')
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.querySelector('#approvalTable tbody');
+                tbody.innerHTML = '';
+                data.forEach(reservation => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${reservation.id}</td>
+                        <td>${reservation.roomId}</td>
+                        <td>${reservation.userId}</td>
+                        <td>${reservation.startTime}</td>
+                        <td>${reservation.endTime}</td>
+                        <td>${reservation.purpose}</td>
+                        <td>
+                            <button class="btn btn-success" onclick="approveReservation(${reservation.id}, true)">通过</button>
+                            <button class="btn btn-danger" onclick="approveReservation(${reservation.id}, false)">驳回</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+        
+        // 审批预约
+        function approveReservation(id, approve) {
+            fetch(`/api/reservation/${id}/approve?approve=${approve}`, {
+                method: 'PUT'
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(approve ? '预约已通过' : '预约已驳回');
+                loadApprovals();
+                loadReservations();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('审批失败');
+            });
+        }
+        
+        // 会议签到
+        function checkinMeeting() {
+            const reservationId = document.getElementById('reservationId').value;
+            const checkin = {
+                reservationId: parseInt(reservationId),
+                userId: 1 // 假设当前用户ID为1
+            };
+            
+            fetch('/api/checkin', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(checkin)
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('签到成功');
+                document.getElementById('reservationId').value = '';
+                loadCheckins();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('签到失败');
+            });
+        }
+        
+        // 加载签到列表
+        function loadCheckins() {
+            fetch('/api/checkin')
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.querySelector('#checkinTable tbody');
+                tbody.innerHTML = '';
+                data.forEach(checkin => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${checkin.id}</td>
+                        <td>${checkin.reservationId}</td>
+                        <td>${checkin.userId}</td>
+                        <td>${checkin.checkinTime}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+        
+        // 加载统计数据
+        function loadStatistics() {
+            fetch('/api/statistics/room-usage')
+            .then(response => response.json())
+            .then(data => {
+                const resultDiv = document.getElementById('statisticsResult');
+                resultDiv.innerHTML = `
+                    <h3>会议室使用统计</h3>
+                    <p>总预约次数: ${data.totalReservations}</p>
+                    <p>本月预约次数: ${data.monthlyReservations}</p>
+                    <p>签到率: ${(data.checkinRate * 100).toFixed(2)}%</p>
+                `;
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+        
+        // 加载通知列表
+        function loadNotifications() {
+            fetch('/api/notification/user/1') // 假设当前用户ID为1
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.querySelector('#notificationTable tbody');
+                tbody.innerHTML = '';
+                data.forEach(notification => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${notification.id}</td>
+                        <td>${notification.type}</td>
+                        <td>${notification.content}</td>
+                        <td>${notification.createTime}</td>
+                        <td>${notification.isRead ? '已读' : '未读'}</td>
+                        <td>
+                            ${!notification.isRead ? `<button class="btn btn-primary" onclick="markAsRead(${notification.id})")>标记已读</button>` : ''}
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+        
+        // 标记通知为已读
+        function markAsRead(id) {
+            fetch(`/api/notification/${id}/read`, {
+                method: 'PUT'
+            })
+            .then(response => response.json())
+            .then(data => {
+                loadNotifications();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+    </script>
+</body>
+</html>
