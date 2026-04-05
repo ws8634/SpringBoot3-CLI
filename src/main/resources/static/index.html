@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会议室预约管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .modal { display: none; }
+        .modal.active { display: flex; }
+        .status-pending { color: #f59e0b; }
+        .status-approved { color: #10b981; }
+        .status-rejected { color: #ef4444; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-8">会议室预约管理系统</h1>
+        
+        <div class="bg-white rounded-lg shadow-lg">
+            <div class="border-b border-gray-200">
+                <nav class="flex space-x-4 p-4">
+                    <button class="tab-btn px-4 py-2 rounded-lg bg-blue-600 text-white" data-tab="rooms">会议室管理</button>
+                    <button class="tab-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300" data-tab="bookings">预约管理</button>
+                    <button class="tab-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300" data-tab="approval">审批管理</button>
+                    <button class="tab-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300" data-tab="checkin">签到管理</button>
+                    <button class="tab-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300" data-tab="statistics">数据统计</button>
+                    <button class="tab-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300" data-tab="notifications">通知管理</button>
+                </nav>
+            </div>
+            
+            <div class="p-6">
+                <div id="rooms-tab" class="tab-content active">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">会议室列表</h2>
+                        <button onclick="openRoomModal()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">添加会议室</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="border border-gray-200 px-4 py-2 text-left">ID</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">名称</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">位置</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">容量</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">设备</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rooms-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div id="bookings-tab" class="tab-content">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">预约列表</h2>
+                        <button onclick="openBookingModal()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">新建预约</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="border border-gray-200 px-4 py-2 text-left">ID</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">会议室</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">预约人</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">事由</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">开始时间</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">结束时间</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">状态</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookings-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div id="approval-tab" class="tab-content">
+                    <h2 class="text-xl font-semibold mb-4">待审批预约</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="border border-gray-200 px-4 py-2 text-left">ID</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">会议室</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">预约人</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">事由</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">开始时间</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">结束时间</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="approval-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div id="checkin-tab" class="tab-content">
+                    <h2 class="text-xl font-semibold mb-4">签到管理</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="border border-gray-200 px-4 py-2 text-left">ID</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">会议室</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">预约人</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">事由</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">会议时间</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">签到状态</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="checkin-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div id="statistics-tab" class="tab-content">
+                    <h2 class="text-xl font-semibold mb-4">数据统计</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div class="bg-blue-50 rounded-lg p-4">
+                            <h3 class="text-lg font-semibold text-blue-800 mb-2">预约状态统计</h3>
+                            <div id="booking-status-stats"></div>
+                        </div>
+                        <div class="bg-green-50 rounded-lg p-4">
+                            <h3 class="text-lg font-semibold text-green-800 mb-2">签到统计</h3>
+                            <div id="checkin-stats"></div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-4">
+                        <h3 class="text-lg font-semibold mb-4">会议室使用统计</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-50">
+                                        <th class="border border-gray-200 px-4 py-2 text-left">会议室</th>
+                                        <th class="border border-gray-200 px-4 py-2 text-left">总预约数</th>
+                                        <th class="border border-gray-200 px-4 py-2 text-left">已通过</th>
+                                        <th class="border border-gray-200 px-4 py-2 text-left">已驳回</th>
+                                        <th class="border border-gray-200 px-4 py-2 text-left">待审批</th>
+                                        <th class="border border-gray-200 px-4 py-2 text-left">签到数</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="room-usage-stats"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="notifications-tab" class="tab-content">
+                    <h2 class="text-xl font-semibold mb-4">通知列表</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="border border-gray-200 px-4 py-2 text-left">ID</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">接收人</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">内容</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">类型</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">状态</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">创建时间</th>
+                                    <th class="border border-gray-200 px-4 py-2 text-left">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="notifications-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="room-modal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 class="text-xl font-semibold mb-4" id="room-modal-title">添加会议室</h3>
+            <form id="room-form">
+                <input type="hidden" id="room-id">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">名称</label>
+                    <input type="text" id="room-name" class="w-full border border-gray-300 rounded-lg px-3 py-2" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">位置</label>
+                    <input type="text" id="room-location" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">容量</label>
+                    <input type="number" id="room-capacity" class="w-full border border-gray-300 rounded-lg px-3 py-2" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">设备</label>
+                    <input type="text" id="room-equipment" class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="如：投影仪,白板">
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeRoomModal()" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">取消</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="booking-modal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 class="text-xl font-semibold mb-4">新建预约</h3>
+            <form id="booking-form">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">会议室</label>
+                    <select id="booking-room" class="w-full border border-gray-300 rounded-lg px-3 py-2" required></select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">预约人</label>
+                    <input type="text" id="booking-booker" class="w-full border border-gray-300 rounded-lg px-3 py-2" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">联系方式</label>
+                    <input type="text" id="booking-phone" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">事由</label>
+                    <textarea id="booking-reason" class="w-full border border-gray-300 rounded-lg px-3 py-2" rows="3"></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">开始时间</label>
+                    <input type="datetime-local" id="booking-start" class="w-full border border-gray-300 rounded-lg px-3 py-2" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">结束时间</label>
+                    <input type="datetime-local" id="booking-end" class="w-full border border-gray-300 rounded-lg px-3 py-2" required>
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeBookingModal()" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">取消</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="approval-modal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 class="text-xl font-semibold mb-4">审批预约</h3>
+            <form id="approval-form">
+                <input type="hidden" id="approval-id">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">审批人</label>
+                    <input type="text" id="approval-name" class="w-full border border-gray-300 rounded-lg px-3 py-2" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
+                    <textarea id="approval-note" class="w-full border border-gray-300 rounded-lg px-3 py-2" rows="3"></textarea>
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeApprovalModal()" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">取消</button>
+                    <button type="button" onclick="submitApproval('REJECTED')" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">驳回</button>
+                    <button type="button" onclick="submitApproval('APPROVED')" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">通过</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:8082/api';
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.classList.remove('bg-blue-600', 'text-white');
+                    b.classList.add('bg-gray-200', 'text-gray-700');
+                });
+                this.classList.remove('bg-gray-200', 'text-gray-700');
+                this.classList.add('bg-blue-600', 'text-white');
+                
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(this.dataset.tab + '-tab').classList.add('active');
+                
+                loadTabData(this.dataset.tab);
+            });
+        });
+        
+        function loadTabData(tab) {
+            switch(tab) {
+                case 'rooms': loadRooms(); break;
+                case 'bookings': loadBookings(); break;
+                case 'approval': loadApprovalList(); break;
+                case 'checkin': loadCheckinList(); break;
+                case 'statistics': loadStatistics(); break;
+                case 'notifications': loadNotifications(); break;
+            }
+        }
+        
+        async function loadRooms() {
+            const res = await fetch(API_BASE + '/rooms');
+            const rooms = await res.json();
+            const tbody = document.getElementById('rooms-table');
+            tbody.innerHTML = rooms.map(room => `
+                <tr>
+                    <td class="border border-gray-200 px-4 py-2">${room.id}</td>
+                    <td class="border border-gray-200 px-4 py-2">${room.name}</td>
+                    <td class="border border-gray-200 px-4 py-2">${room.location || '-'}</td>
+                    <td class="border border-gray-200 px-4 py-2">${room.capacity}</td>
+                    <td class="border border-gray-200 px-4 py-2">${room.equipment || '-'}</td>
+                    <td class="border border-gray-200 px-4 py-2">
+                        <button onclick="editRoom(${room.id})" class="text-blue-600 hover:underline mr-2">编辑</button>
+                        <button onclick="deleteRoom(${room.id})" class="text-red-600 hover:underline">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        async function loadBookings() {
+            const res = await fetch(API_BASE + '/bookings');
+            const bookings = await res.json();
+            const roomsRes = await fetch(API_BASE + '/rooms');
+            const rooms = await roomsRes.json();
+            const roomMap = {};
+            rooms.forEach(r => roomMap[r.id] = r.name);
+            
+            const tbody = document.getElementById('bookings-table');
+            tbody.innerHTML = bookings.map(b => `
+                <tr>
+                    <td class="border border-gray-200 px-4 py-2">${b.id}</td>
+                    <td class="border border-gray-200 px-4 py-2">${roomMap[b.roomId] || b.roomId}</td>
+                    <td class="border border-gray-200 px-4 py-2">${b.bookerName}</td>
+                    <td class="border border-gray-200 px-4 py-2">${b.reason || '-'}</td>
+                    <td class="border border-gray-200 px-4 py-2">${formatDateTime(b.startTime)}</td>
+                    <td class="border border-gray-200 px-4 py-2">${formatDateTime(b.endTime)}</td>
+                    <td class="border border-gray-200 px-4 py-2">
+                        <span class="status-${b.status.toLowerCase()}">${getStatusText(b.status)}</span>
+                    </td>
+                    <td class="border border-gray-200 px-4 py-2">
+                        <button onclick="deleteBooking(${b.id})" class="text-red-600 hover:underline">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        async function loadApprovalList() {
+            const res = await fetch(API_BASE + '/bookings/status/PENDING');
+            const bookings = await res.json();
+            const roomsRes = await fetch(API_BASE + '/rooms');
+            const rooms = await roomsRes.json();
+            const roomMap = {};
+            rooms.forEach(r => roomMap[r.id] = r.name);
+            
+            const tbody = document.getElementById('approval-table');
+            tbody.innerHTML = bookings.map(b => `
+                <tr>
+                    <td class="border border-gray-200 px-4 py-2">${b.id}</td>
+                    <td class="border border-gray-200 px-4 py-2">${roomMap[b.roomId] || b.roomId}</td>
+                    <td class="border border-gray-200 px-4 py-2">${b.bookerName}</td>
+                    <td class="border border-gray-200 px-4 py-2">${b.reason || '-'}</td>
+                    <td class="border border-gray-200 px-4 py-2">${formatDateTime(b.startTime)}</td>
+                    <td class="border border-gray-200 px-4 py-2">${formatDateTime(b.endTime)}</td>
+                    <td class="border border-gray-200 px-4 py-2">
+                        <button onclick="openApprovalModal(${b.id})" class="text-blue-600 hover:underline">审批</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        async function loadCheckinList() {
+            const res = await fetch(API_BASE + '/bookings/status/APPROVED');
+            const bookings = await res.json();
+            const roomsRes = await fetch(API_BASE + '/rooms');
+            const rooms = await roomsRes.json();
+            const roomMap = {};
+            rooms.forEach(r => roomMap[r.id] = r.name);
+            
+            const tbody = document.getElementById('checkin-table');
+            tbody.innerHTML = bookings.map(b => `
+                <tr>
+                    <td class="border border-gray-200 px-4 py-2">${b.id}</td>
+                    <td class="border border-gray-200 px-4 py-2">${roomMap[b.roomId] || b.roomId}</td>
+                    <td class="border border-gray-200 px-4 py-2">${b.bookerName}</td>
+                    <td class="border border-gray-200 px-4 py-2">${b.reason || '-'}</td>
+                    <td class="border border-gray-200 px-4 py-2">${formatDateTime(b.startTime)} - ${formatDateTime(b.endTime)}</td>
+                    <td class="border border-gray-200 px-4 py-2">
+                        ${b.checkInStatus === 1 ? 
+                            `<span class="text-green-600">已签到 (${formatDateTime(b.checkInTime)})</span>` : 
+                            '<span class="text-gray-600">未签到</span>'}
+                    </td>
+                    <td class="border border-gray-200 px-4 py-2">
+                        ${b.checkInStatus !== 1 ? 
+                            `<button onclick="doCheckin(${b.id})" class="text-blue-600 hover:underline">签到</button>` : 
+                            '-'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        async function loadStatistics() {
+            const statusRes = await fetch(API_BASE + '/statistics/booking-status');
+            const statusStats = await statusRes.json();
+            document.getElementById('booking-status-stats').innerHTML = `
+                <p>总预约数: ${statusStats.total}</p>
+                <p class="status-pending">待审批: ${statusStats.pending}</p>
+                <p class="status-approved">已通过: ${statusStats.approved}</p>
+                <p class="status-rejected">已驳回: ${statusStats.rejected}</p>
+            `;
+            
+            const checkinRes = await fetch(API_BASE + '/statistics/checkin');
+            const checkinStats = await checkinRes.json();
+            document.getElementById('checkin-stats').innerHTML = `
+                <p>总预约数: ${checkinStats.totalBookings}</p>
+                <p class="text-green-600">已签到: ${checkinStats.checkInCount}</p>
+                <p class="text-gray-600">未签到: ${checkinStats.noCheckInCount}</p>
+            `;
+            
+            const roomUsageRes = await fetch(API_BASE + '/statistics/room-usage');
+            const roomUsage = await roomUsageRes.json();
+            const tbody = document.getElementById('room-usage-stats');
+            tbody.innerHTML = roomUsage.map(r => `
+                <tr>
+                    <td class="border border-gray-200 px-4 py-2">${r.roomName}</td>
+                    <td class="border border-gray-200 px-4 py-2">${r.totalBookings}</td>
+                    <td class="border border-gray-200 px-4 py-2">${r.approvedBookings}</td>
+                    <td class="border border-gray-200 px-4 py-2">${r.rejectedBookings}</td>
+                    <td class="border border-gray-200 px-4 py-2">${r.pendingBookings}</td>
+                    <td class="border border-gray-200 px-4 py-2">${r.checkInCount}</td>
+                </tr>
+            `).join('');
+        }
+        
+        async function loadNotifications() {
+            const res = await fetch(API_BASE + '/notifications');
+            const notifications = await res.json();
+            const tbody = document.getElementById('notifications-table');
+        tbody.innerHTML = notifications.map(n => `
+            <tr>
+                <td class="border border-gray-200 px-4 py-2">${n.id}</td>
+                <td class="border border-gray-200 px-4 py-2">${n.receiverName}</td>
+                <td class="border border-gray-200 px-4 py-2">${n.content}</td>
+                <td class="border border-gray-200 px-4 py-2">${getNotificationTypeText(n.notificationType)}</td>
+                <td class="border border-gray-200 px-4 py-2">
+                    ${n.isRead === 1 ? '<span class="text-gray-600">已读</span>' : '<span class="text-blue-600">未读</span>'}
+                </td>
+                <td class="border border-gray-200 px-4 py-2">${formatDateTime(n.createTime)}</td>
+                <td class="border border-gray-200 px-4 py-2">
+                    ${n.isRead !== 1 ? `<button onclick="markNotificationRead(${n.id})" class="text-blue-600 hover:underline">标记已读</button>` : '-'}
+                </td>
+            </tr>
+        `).join('');
+        }
+        
+        function openRoomModal(room = null) {
+            document.getElementById('room-modal').classList.add('active');
+            document.getElementById('room-modal-title').textContent = room ? '编辑会议室' : '添加会议室';
+            if (room) {
+                document.getElementById('room-id').value = room.id;
+                document.getElementById('room-name').value = room.name;
+                document.getElementById('room-location').value = room.location || '';
+                document.getElementById('room-capacity').value = room.capacity;
+                document.getElementById('room-equipment').value = room.equipment || '';
+            } else {
+                document.getElementById('room-form').reset();
+                document.getElementById('room-id').value = '';
+            }
+        }
+        
+        function closeRoomModal() {
+            document.getElementById('room-modal').classList.remove('active');
+        }
+        
+        async function editRoom(id) {
+            const res = await fetch(API_BASE + '/rooms/' + id);
+            const room = await res.json();
+            openRoomModal(room);
+        }
+        
+        async function deleteRoom(id) {
+            if (confirm('确定要删除这个会议室吗？')) {
+                await fetch(API_BASE + '/rooms/' + id, { method: 'DELETE' });
+                loadRooms();
+            }
+        }
+        
+        document.getElementById('room-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('room-id').value;
+            const data = {
+                name: document.getElementById('room-name').value,
+                location: document.getElementById('room-location').value,
+                capacity: parseInt(document.getElementById('room-capacity').value),
+                equipment: document.getElementById('room-equipment').value
+            };
+            
+            if (id) {
+                await fetch(API_BASE + '/rooms/' + id, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            } else {
+                await fetch(API_BASE + '/rooms', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            }
+            closeRoomModal();
+            loadRooms();
+        });
+        
+        async function openBookingModal() {
+            const res = await fetch(API_BASE + '/rooms');
+            const rooms = await res.json();
+            const select = document.getElementById('booking-room');
+            select.innerHTML = rooms.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+            document.getElementById('booking-modal').classList.add('active');
+            document.getElementById('booking-form').reset();
+        }
+        
+        function closeBookingModal() {
+            document.getElementById('booking-modal').classList.remove('active');
+        }
+        
+        document.getElementById('booking-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const data = {
+                roomId: parseInt(document.getElementById('booking-room').value),
+                bookerName: document.getElementById('booking-booker').value,
+                bookerPhone: document.getElementById('booking-phone').value,
+                reason: document.getElementById('booking-reason').value,
+                startTime: document.getElementById('booking-start').value,
+                endTime: document.getElementById('booking-end').value
+            };
+            
+            const res = await fetch(API_BASE + '/bookings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            
+            if (res.ok) {
+                closeBookingModal();
+                loadBookings();
+                alert('预约成功！');
+            } else {
+                const err = await res.json();
+                alert(err.error);
+            }
+        });
+        
+        async function deleteBooking(id) {
+            if (confirm('确定要删除这个预约吗？')) {
+                await fetch(API_BASE + '/bookings/' + id, { method: 'DELETE' });
+                loadBookings();
+            }
+        }
+        
+        function openApprovalModal(id) {
+            document.getElementById('approval-modal').classList.add('active');
+            document.getElementById('approval-id').value = id;
+            document.getElementById('approval-form').reset();
+        }
+        
+        function closeApprovalModal() {
+            document.getElementById('approval-modal').classList.remove('active');
+        }
+        
+        async function submitApproval(status) {
+            const id = document.getElementById('approval-id').value;
+            const data = {
+                status: status,
+                approverName: document.getElementById('approval-name').value,
+                approveNote: document.getElementById('approval-note').value
+            };
+            
+            if (!data.approverName) {
+                alert('请输入审批人姓名');
+                return;
+            }
+            
+            await fetch(API_BASE + '/bookings/' + id + '/approve', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            
+            closeApprovalModal();
+            loadApprovalList();
+        }
+        
+        async function doCheckin(id) {
+            if (confirm('确定要签到吗？')) {
+                await fetch(API_BASE + '/bookings/' + id + '/checkin', { method: 'PUT' });
+                loadCheckinList();
+            }
+        }
+        
+        async function markNotificationRead(id) {
+            await fetch(API_BASE + '/notifications/' + id + '/read', { method: 'PUT' });
+            loadNotifications();
+        }
+        
+        function formatDateTime(str) {
+            if (!str) return '-';
+            return str.replace('T', ' ').substring(0, 16);
+        }
+        
+        function getStatusText(status) {
+            const map = {
+                'PENDING': '待审批',
+                'APPROVED': '已通过',
+                'REJECTED': '已驳回'
+            };
+            return map[status] || status;
+        }
+        
+        function getNotificationTypeText(type) {
+            const map = {
+                'APPROVAL': '审批通知',
+                'REMINDER': '会议提醒'
+            };
+            return map[type] || type;
+        }
+        
+        loadRooms();
+    </script>
+</body>
+</html>
